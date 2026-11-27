@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif: Mengenal Warisan Budaya Indonesia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins & Kalam -->
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            batikGold: '#D4AF37',
+            batikRed: '#C0392B',
+            batikBrown: '#8B5A2B',
+            culturalCream: '#FDFBF7',
+            culturalTeal: '#0E6BA8',
+          },
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            fun: ['Kalam', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Animations */
+    body {
+      background-color: #0284c7;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.18)), url('314482.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .btn-bounce:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    /* Styles khusus untuk Cetak Sertifikat */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-zone, #certificate-print-zone * {
+        visibility: visible;
+      }
+      #certificate-print-zone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Keyframe pulse */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-anim {
+      animation: float 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 font-sans flex flex-col justify-between selection:bg-amber-200">
+
+  <!-- ================= HEADER & BGM PLAYER ================= -->
+  <header class="no-print bg-amber-700 text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-500">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title / Logo -->
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-500 text-amber-950 p-2.5 rounded-2xl shadow-inner text-xl">
+          <i class="fa-solid fa-landmark"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight md:text-xl font-fun">Budaya Nusantara</h1>
+          <p class="text-xs text-amber-200">Kelas 5 SD • Mata Pelajaran IPAS (Ilmu Pengetahuan Alam dan Sosial)</p>
+        </div>
+      </div>
+
+      <!-- BGM Audio Player Controller -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Toggle Suara Efek & Pemandu (SFX + TTS) -->
+        <button id="sfxToggleBtn" onclick="toggleSFX()" class="flex items-center space-x-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow transition" title="Nyalakan/Matikan Efek Suara & Pemandu">
+          <i id="sfxIcon" class="fa-solid fa-volume-high"></i>
+          <span id="sfxLabel" class="hidden md:inline">Suara: ON</span>
+        </button>
+
+        <div class="flex items-center bg-amber-800/80 backdrop-blur px-3 py-1.5 rounded-full border border-amber-600/50 space-x-2 text-sm">
+          <button id="bgmToggleBtn" onclick="toggleBGM()" class="w-8 h-8 rounded-full bg-amber-500 hover:bg-amber-400 text-amber-950 flex items-center justify-center transition shadow" title="Putar / Jeda Lagu Daerah">
+            <i id="bgmIcon" class="fa-solid fa-music"></i>
+          </button>
+          <div class="hidden sm:block text-xs font-medium">
+            <span id="bgmStatus" class="block text-amber-200 text-[10px] uppercase font-bold">Lagu Daerah</span>
+            <span id="bgmTrackName" class="truncate max-w-[100px] inline-block align-bottom">Instrumental</span>
+          </div>
+          <!-- Volume slider -->
+          <input id="bgmVolume" type="range" min="0" max="1" step="0.1" value="0.3" onchange="adjustVolume(this.value)" class="w-16 accent-amber-400 cursor-pointer" title="Volume Lagu Daerah">
+          
+          <!-- Custom Audio URL / File Upload Modal Trigger -->
+          <button onclick="toggleAudioUrlInput()" class="text-amber-300 hover:text-white text-xs px-1" title="Unggah File atau Ganti URL Lagu Daerah">
+            <i class="fa-solid fa-folder-open"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden audio element for background music -->
+    <audio id="bgmAudio" loop preload="auto" crossorigin="anonymous">
+      <!-- Traditional Indonesian gamelan/gamelan style audio -->
+      <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=indonesian-gamelan-traditional-112328.mp3" type="audio/mpeg">
+      Browser Anda tidak mendukung audio player.
+    </audio>
+
+    <!-- Custom Audio File & URL Form (Hidden collapsible) -->
+    <div id="audioUrlContainer" class="hidden bg-amber-900 px-4 py-2.5 text-xs border-t border-amber-700 flex flex-wrap items-center justify-center gap-3">
+      <div class="flex items-center space-x-2">
+        <label for="audioFileUpload" class="bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-1 rounded font-bold cursor-pointer transition flex items-center space-x-1">
+          <i class="fa-solid fa-upload"></i>
+          <span>Pilih File Lagu (.mp3/.wav)</span>
+        </label>
+        <input type="file" id="audioFileUpload" accept="audio/*" onchange="handleLocalAudioUpload(event)" class="hidden">
+      </div>
+      <span class="text-amber-300 hidden sm:inline">|</span>
+      <div class="flex items-center space-x-2">
+        <span class="text-amber-200">Atau URL:</span>
+        <input type="text" id="customAudioUrl" placeholder="https://example.com/lagu-daerah.mp3" class="px-2 py-1 rounded text-slate-900 w-44 md:w-72 text-xs">
+        <button onclick="applyCustomAudio()" class="bg-amber-500 text-amber-950 px-3 py-1 rounded font-bold hover:bg-amber-400">Pasang</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Custom Notification Banner (Pengganti alert()) -->
+  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/50 text-xs md:text-sm flex items-center space-x-3 transition-all">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-amber-400 text-lg"></i>
+    <span id="toastMessage">Pesan pemberitahuan</span>
+  </div>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="max-w-4xl mx-auto px-4 py-6 flex-grow w-full">
+
+    <!-- ---------------- PAGE 1: LOGIN & SAMBUTAN ---------------- -->
+    <section id="loginSection" class="glass-card rounded-3xl p-6 md:p-10 shadow-2xl transition-all duration-500">
+      <div class="text-center space-y-4 max-w-2xl mx-auto">
+        
+        <!-- Badge & Mascot -->
+        <div class="inline-block relative">
+          <div class="w-24 h-24 md:w-32 md:h-32 mx-auto bg-amber-100 rounded-full flex items-center justify-center border-4 border-amber-400 shadow-lg float-anim">
+            <span class="text-5xl md:text-6xl">🏛️</span>
+          </div>
+          <span class="absolute bottom-0 right-0 bg-red-600 text-white text-xs px-2.5 py-1 rounded-full font-bold shadow">IPAS • Kelas 5 SD</span>
+        </div>
+
+        <h2 class="text-2xl md:text-4xl font-extrabold text-amber-900 font-fun">
+          Petualangan Warisan Budaya Indonesia!
+        </h2>
+        <p class="text-xs md:text-sm font-bold text-amber-800 bg-amber-100/90 inline-block px-4 py-1.5 rounded-full border border-amber-300">
+          Mata Pelajaran: IPAS (Ilmu Pengetahuan Alam dan Sosial) — Kelas 5 SD
+        </p>
+
+        <!-- Kata-kata Motivasi & Tombol Dengar Sambutan -->
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-300 text-slate-700 text-xs md:text-sm leading-relaxed shadow-sm space-y-3">
+          <p>
+            <i class="fa-solid fa-sparkles text-amber-500 mr-1"></i>
+            <em>"Belajar IPAS jadi makin seru dengan mengenal kekayaan alam, sejarah, dan budaya Nusantara! Kenali warisan budaya bangsa dan jadilah generasi pelestari Indonesia yang membanggakan."</em>
+          </p>
+          <button type="button" onclick="playGreetingVoice()" class="inline-flex items-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow transition">
+            <i class="fa-solid fa-volume-high"></i>
+            <span>Dengar Suara Sambutan Ibu Guru</span>
+          </button>
+        </div>
+
+        <!-- Form Login Nama & Kelas -->
+        <div class="bg-white p-6 rounded-2xl border-2 border-amber-200 shadow-sm space-y-4 mt-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div class="sm:col-span-2">
+              <label for="studentName" class="block font-bold text-slate-700 text-sm mb-1.5">
+                <i class="fa-solid fa-user-graduate text-amber-600 mr-1.5"></i>Nama Lengkap Siswa:
+              </label>
+              <input type="text" id="studentName" placeholder="Contoh: Siti Aminah" 
+                     class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-slate-800 text-base transition"
+                     onkeyup="validateNameInput()" autocomplete="off">
+            </div>
+            <div>
+              <label for="studentClass" class="block font-bold text-slate-700 text-sm mb-1.5">
+                <i class="fa-solid fa-school text-amber-600 mr-1.5"></i>Kelas:
+              </label>
+              <select id="studentClass" class="w-full px-3 py-3 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-slate-800 text-base font-semibold bg-amber-50/40">
+                <option value="Kelas 5A SD">Kelas 5A SD</option>
+                <option value="Kelas 5B SD">Kelas 5B SD</option>
+                <option value="Kelas 5C SD">Kelas 5C SD</option>
+                <option value="Kelas 5 SD" selected>Kelas 5 SD</option>
+              </select>
+            </div>
+          </div>
+          
+          <p id="loginWarning" class="text-red-500 text-xs text-left hidden font-semibold">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i>Isi nama lengkap dulu ya sebelum memulai kuis!
+          </p>
+
+          <button id="startBtn" onclick="startQuiz()" 
+                  class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold py-4 rounded-xl text-lg shadow-lg btn-bounce transition duration-200 flex items-center justify-center space-x-2 cursor-not-allowed opacity-60" disabled>
+            <span>Mulai Kuis Sekarang</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Info Singkat Kuis -->
+        <div class="grid grid-cols-3 gap-2 text-center text-xs text-slate-600 pt-2">
+          <div class="p-2 bg-slate-100 rounded-lg">
+            <span class="block font-bold text-amber-700 text-sm">10 Soal</span>
+            <span>Pilihan Ganda</span>
+          </div>
+          <div class="p-2 bg-slate-100 rounded-lg">
+            <span class="block font-bold text-amber-700 text-sm">10 Poin</span>
+            <span>Per Soal (Total 100)</span>
+          </div>
+          <div class="p-2 bg-slate-100 rounded-lg">
+            <span class="block font-bold text-amber-700 text-sm">Sertifikat</span>
+            <span>Kelulusan Digital</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------------- PAGE 2: QUIZ SECTION ---------------- -->
+    <section id="quizSection" class="hidden glass-card rounded-3xl p-5 md:p-8 shadow-2xl transition-all duration-500">
+      
+      <!-- Quiz Header Info -->
+      <div class="flex flex-wrap items-center justify-between border-b border-amber-200 pb-4 mb-6 gap-2">
+        <div>
+          <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Peserta Kuis</span>
+          <h3 id="displayStudentName" class="font-bold text-slate-800 text-lg md:text-xl">Siswa</h3>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-400 uppercase">Skor Sementara</span>
+            <div id="liveScore" class="font-extrabold text-amber-600 text-xl">0 Poin</div>
+          </div>
+          <div class="bg-amber-100 px-3 py-1.5 rounded-xl text-amber-900 font-bold text-sm flex items-center">
+            <i class="fa-regular fa-clock mr-2 text-amber-600"></i>
+            <span id="timerDisplay">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-6">
+        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+          <span id="questionProgressText">Soal 1 dari 10</span>
+          <span id="progressPercentage">10%</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+          <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-amber-600 h-full w-[10%] transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-5 md:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="space-y-2">
+          <span id="questionCategory" class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+            IPAS Kelas 5 SD • Warisan Budaya & Kearifan Lokal
+          </span>
+          <h3 id="questionText" class="text-base md:text-xl font-bold text-slate-800 leading-relaxed">
+            Loading Soal...
+          </h3>
+        </div>
+
+        <!-- Option Buttons Grid -->
+        <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Instant Feedback Box -->
+        <div id="feedbackBox" class="hidden p-4 rounded-xl border text-sm font-semibold transition-all"></div>
+      </div>
+
+      <!-- Quiz Navigation Buttons -->
+      <div class="flex justify-between items-center mt-6">
+        <button id="prevBtn" onclick="prevQuestion()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition text-sm">
+          <i class="fa-solid fa-arrow-left mr-2"></i>Sebelumnya
+        </button>
+        <div class="ml-auto">
+          <button id="nextBtn" onclick="nextQuestion()" disabled class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl transition text-sm shadow-md cursor-not-allowed opacity-50">
+            <span>Selanjutnya</span>
+            <i class="fa-solid fa-arrow-right ml-2"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ---------------- PAGE 3: RESULT & CERTIFICATE ---------------- -->
+    <section id="resultSection" class="hidden space-y-8 transition-all duration-500">
+      
+      <!-- Summary Card -->
+      <div class="no-print glass-card rounded-3xl p-6 md:p-8 text-center space-y-6 shadow-2xl">
+        <div class="w-20 h-20 mx-auto bg-amber-500 text-white rounded-full flex items-center justify-center text-4xl shadow-lg float-anim">
+          🏆
+        </div>
+        
+        <div>
+          <h2 class="text-3xl font-extrabold text-amber-900 font-fun">Selamat! Kuis Selesai</h2>
+          <p class="text-slate-600 text-sm mt-1">Berikut adalah hasil evaluasi pembelajaran kamu:</p>
+        </div>
+
+        <!-- Score & Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+          <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 shadow-sm">
+            <span class="text-xs text-slate-500 font-bold uppercase block">Total Skor</span>
+            <span id="finalScoreDisplay" class="text-3xl font-extrabold text-amber-600">0</span>
+            <span class="text-xs text-slate-400 block">dari Maks. 100 Poin</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-green-300 shadow-sm">
+            <span class="text-xs text-slate-500 font-bold uppercase block">Jawaban Benar</span>
+            <span id="correctAnswersCount" class="text-3xl font-extrabold text-green-600">0 / 10</span>
+            <span class="text-xs text-slate-400 block">Soal Dijawab Tepat</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-blue-300 shadow-sm">
+            <span class="text-xs text-slate-500 font-bold uppercase block">Waktu Pengerjaan</span>
+            <span id="finalTimeDisplay" class="text-2xl font-extrabold text-blue-600">00:00</span>
+            <span class="text-xs text-slate-400 block">Total Menit & Detik</span>
+          </div>
+        </div>
+
+        <!-- Motivation message based on score -->
+        <div id="resultMotivation" class="p-4 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-sm font-medium">
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <button onclick="printCertificate()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition btn-bounce flex items-center space-x-2">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak / Unduh Sertifikat (PDF)</span>
+          </button>
+          
+          <button onclick="restartQuiz()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition text-sm">
+            <i class="fa-solid fa-rotate-right mr-2"></i>Ulangi Kuis
+          </button>
+        </div>
+      </div>
+
+      <!-- DIGITAL CERTIFICATE DISPLAY (PRINT ZONE) -->
+      <div id="certificate-print-zone" class="bg-white p-4 md:p-8 rounded-2xl border-8 border-double border-amber-600 shadow-2xl relative overflow-hidden max-w-3xl mx-auto my-6 text-slate-900">
+        <!-- Ornate Batik Frame Styling (CSS/SVG) -->
+        <div class="border-4 border-amber-400 p-6 md:p-10 rounded-lg relative bg-gradient-to-b from-amber-50/40 via-white to-amber-50/40">
+          
+          <!-- Decorative Top Corners -->
+          <div class="absolute top-2 left-2 text-amber-600 text-2xl">⚜️</div>
+          <div class="absolute top-2 right-2 text-amber-600 text-2xl">⚜️</div>
+          <div class="absolute bottom-2 left-2 text-amber-600 text-2xl">⚜️</div>
+          <div class="absolute bottom-2 right-2 text-amber-600 text-2xl">⚜️</div>
+
+          <div class="text-center space-y-4">
+            <!-- Header Sertifikat -->
+            <div class="space-y-1">
+              <span class="text-amber-800 tracking-widest text-xs font-bold uppercase">REPUBLIK INDONESIA • KEMENTERIAN PENDIDIKAN & KEBUDAYAAN</span>
+              <h2 class="text-2xl md:text-4xl font-extrabold text-amber-900 font-fun uppercase tracking-wider">SERTIFIKAT KELULUSAN</h2>
+              <p class="text-slate-500 text-xs italic">Nomor Registrasi: IPAS-BUDAYA/SD5/<span id="certCode">2026-001</span></p>
+            </div>
+
+            <div class="w-24 h-1 bg-amber-500 mx-auto rounded-full my-3"></div>
+
+            <p class="text-slate-600 text-xs md:text-sm">Sertifikat Penghargaan ini diberikan dengan bangga kepada:</p>
+
+            <!-- Nama Siswa -->
+            <div class="py-2">
+              <h3 id="certStudentName" class="text-2xl md:text-4xl font-black text-amber-900 underline decoration-amber-400 underline-offset-8">
+                NAMA SISWA
+              </h3>
+              <p id="certStudentClass" class="text-xs text-amber-800 font-semibold mt-2">Siswa Kelas 5 SD • Mata Pelajaran IPAS</p>
+            </div>
+
+            <!-- Keterangan Lulus -->
+            <p class="text-slate-700 text-xs md:text-sm max-w-xl mx-auto leading-relaxed">
+              Telah berhasil menyelesaikan dan lulus Kuis Interaktif Evaluasi Pembelajaran
+              <br><strong class="text-amber-900">Mata Pelajaran IPAS (Ilmu Pengetahuan Alam dan Sosial)</strong>
+              <br>Materi: <strong class="text-amber-800">"Mengenal Warisan Budaya dan Kearifan Lokal di Indonesia"</strong>
+            </p>
+
+            <!-- Detail Nilai & Predikat -->
+            <div class="inline-flex items-center justify-center space-x-6 bg-amber-100/70 border border-amber-300 px-6 py-2.5 rounded-xl my-2">
+              <div>
+                <span class="text-[10px] text-amber-800 font-bold uppercase block">Nilai Akhir</span>
+                <span id="certScore" class="text-xl md:text-2xl font-black text-amber-900">100 / 100</span>
+              </div>
+              <div class="h-8 w-px bg-amber-300"></div>
+              <div>
+                <span class="text-[10px] text-amber-800 font-bold uppercase block">Predikat</span>
+                <span id="certGrade" class="text-sm md:text-base font-bold text-green-700">SANGAT MEMUASKAN</span>
+              </div>
+            </div>
+
+            <!-- Signature & Stamp Footer -->
+            <div class="grid grid-cols-2 gap-4 pt-6 mt-4 border-t border-amber-200 text-xs text-slate-600">
+              <div class="text-center">
+                <p id="certDate" class="text-[11px] mb-8">Tanggal: 11 November 2026</p>
+                <div class="w-32 border-b border-slate-400 mx-auto"></div>
+                <p class="font-bold text-slate-800 mt-1">Guru Pengampu Kebudayaan</p>
+              </div>
+              <div class="text-center flex flex-col items-center justify-end">
+                <!-- Stempel Digital Mockup -->
+                <div class="w-16 h-16 rounded-full border-2 border-dashed border-amber-600 flex items-center justify-center text-amber-700 font-bold text-[9px] uppercase tracking-tighter text-center p-1 mb-1 transform -rotate-12 bg-amber-50">
+                  Pelestari Budaya SD 5
+                </div>
+                <div class="w-32 border-b border-slate-400 mx-auto"></div>
+                <p class="font-bold text-slate-800 mt-1">Panitia Evaluasi Kuis</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="no-print bg-slate-900/90 backdrop-blur text-slate-300 text-xs py-4 text-center mt-10 border-t border-slate-800">
+    <div class="max-w-4xl mx-auto px-4">
+      <p>© 2026 Kuis Interaktif IPAS (Ilmu Pengetahuan Alam dan Sosial) • Kelas 5 Sekolah Dasar</p>
+      <p class="text-slate-400 mt-1">Materi disesuaikan dengan kurikulum IPAS Kelas 5 SD: Warisan Budaya Benda & Takbenda Indonesia.</p>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    /* --------------------------------------------------
+       1. DATA SOAL KUIS (10 SOAL DARI PDF MATERI)
+       Nilai tiap soal = 10 Poin. Total = 100 Poin.
+    -------------------------------------------------- */
+    const quizQuestions = [
+      {
+        id: 1,
+        question: "Apakah yang dimaksud dengan warisan budaya?",
+        options: [
+          "Peninggalan benda, tradisi, pengetahuan, dan kebiasaan yang diwariskan dari generasi terdahulu kepada generasi berikutnya.",
+          "Semua barang modern buatan luar negeri yang diimpor ke Indonesia.",
+          "Peraturan hukum terbaru yang dibuat oleh pemerintah tahun ini.",
+          "Pariwisata alam yang baru saja ditemukan oleh wisatawan asing."
+        ],
+        answer: 0,
+        explanation: "Warisan budaya adalah peninggalan berupa benda, tradisi, pengetahuan, keterampilan, dan kebiasaan dari generasi terdahulu."
+      },
+      {
+        id: 2,
+        question: "Berdasarkan bentuknya, warisan budaya dapat dibedakan menjadi dua jenis, yaitu...",
+        options: [
+          "Warisan mahal dan warisan murah",
+          "Warisan budaya benda dan warisan budaya takbenda",
+          "Warisan alam dan warisan buatan",
+          "Warisan kuno dan warisan modern"
+        ],
+        answer: 1,
+        explanation: "Warisan budaya dibedakan menjadi 2 jenis: Warisan Budaya Benda dan Warisan Budaya Takbenda."
+      },
+      {
+        id: 3,
+        question: "Pengertian dari warisan budaya benda adalah...",
+        options: [
+          "Warisan budaya yang hanya bisa didengarkan saja melalui radio.",
+          "Warisan budaya yang tidak memiliki bentuk fisik sama sekali.",
+          "Warisan budaya yang memiliki bentuk fisik sehingga dapat dilihat dan disentuh.",
+          "Warisan budaya yang tersimpan di dalam pikiran manusia saja."
+        ],
+        answer: 2,
+        explanation: "Warisan budaya benda memiliki bentuk fisik nyata sehingga dapat dilihat dan disentuh secara langsung."
+      },
+      {
+        id: 4,
+        question: "Candi Prambanan yang megah di wilayah Yogyakarta dan Jawa Tengah merupakan contoh warisan budaya benda bercorak...",
+        options: [
+          "Islam",
+          "Buddha",
+          "Hindu",
+          "Konghucu"
+        ],
+        answer: 2,
+        explanation: "Candi Prambanan merupakan kompleks peninggalan sejarah bercorak Hindu dengan nilai sejarah tinggi."
+      },
+      {
+        id: 5,
+        question: "Rumah adat khas Minangkabau dari Sumatera Barat yang atapnya menyerupai tanduk kerbau bernama...",
+        options: [
+          "Rumah Joglo",
+          "Rumah Gadang",
+          "Rumah Tongkonan",
+          "Rumah Honai"
+        ],
+        answer: 1,
+        explanation: "Rumah Gadang dari Sumatera Barat memiliki bentuk atap khas menyerupai tanduk kerbau."
+      },
+      {
+        id: 6,
+        question: "Senjata tradisional Indonesia yang memiliki bentuk, ukiran khas, serta nilai sejarah, seni, dan filosofi adalah...",
+        options: [
+          "Keris",
+          "Panah",
+          "Tombak",
+          "Pedang Samurai"
+        ],
+        answer: 0,
+        explanation: "Keris merupakan senjata tradisional unik berukir yang kaya nilai seni, sejarah, dan filosofi."
+      },
+      {
+        id: 7,
+        question: "Warisan budaya yang tidak memiliki bentuk fisik, tetapi dapat dirasakan, didengar, dan dipelajari disebut...",
+        options: [
+          "Warisan Budaya Benda",
+          "Warisan Budaya Takbenda",
+          "Cagar Budaya",
+          "Monumen Nasional"
+        ],
+        answer: 1,
+        explanation: "Warisan Budaya Takbenda tidak berbentuk fisik namun dapat dirasakan, didengar, dan dipelajari."
+      },
+      {
+        id: 8,
+        question: "Seni pertunjukan tradisional dari Jawa yang menggunakan boneka kulit dan menyampaikan pesan moral kehidupan adalah...",
+        options: [
+          "Wayang Kulit",
+          "Tari Kecak",
+          "Lenong Betawi",
+          "Ludruk"
+        ],
+        answer: 0,
+        explanation: "Wayang Kulit dari Jawa dimainkan menggunakan boneka kulit untuk menyampaikan cerita yang mengandung pesan moral kehidupan."
+      },
+      {
+        id: 9,
+        question: "Angklung adalah alat musik bambu dari Jawa Barat yang dimainkan dengan cara digoyangkan, sedangkan Reog Ponorogo berasal dari Jawa Timur yang memiliki ciri khas...",
+        options: [
+          "Topeng kecil dari tanah liat dan seruling kayu",
+          "Topeng besar berbentuk kepala singa dengan hiasan bulu merak",
+          "Boneka kayu yang dimainkan di balik layar putih",
+          "Alat musik petik berdawai dua belas"
+        ],
+        answer: 1,
+        explanation: "Angklung dari Jawa Barat dimainkan dengan digoyangkan, sedangkan Reog Ponorogo dari Jawa Timur berciri khas topeng besar kepala singa berhias bulu merak."
+      },
+      {
+        id: 10,
+        question: "Di bawah ini yang MERUPAKAN empat cara melestarikan warisan budaya Indonesia adalah...",
+        options: [
+          "Mengabaikan, melupakan, menyembunyikan, dan mengganti dengan budaya asing",
+          "Mempelajari, menggunakan dalam kehidupan sehari-hari (seperti memakai batik), menjaga/merawat, dan menceritakan kepada teman",
+          "Menyimpan rapat-rapat agar tidak ada teman yang mengetahuinya",
+          "Malu menggunakan pakaian adat dan alat musik tradisional"
+        ],
+        answer: 1,
+        explanation: "Melestarikan warisan budaya dilakukan dengan 4 cara utama: Mempelajari, Menggunakan (seperti memakai batik & main angklung), Menjaga/merawat, dan Menceritakan kepada teman."
+      }
+    ];
+
+    /* --------------------------------------------------
+       2. STATE APLIKASI & AUDIO CONTEXT
+    -------------------------------------------------- */
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizQuestions.length).fill(null);
+    let studentName = "";
+    let studentClass = "Kelas 5 SD";
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    let isBGMPlaying = false;
+    let isSFXEnabled = true;
+    let audioCtx = null;
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+        : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+      banner.classList.remove('hidden');
+      clearTimeout(banner._hideTimer);
+      banner._hideTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3500);
+    }
+
+    function toggleSFX() {
+      isSFXEnabled = !isSFXEnabled;
+      const btn = document.getElementById('sfxToggleBtn');
+      const icon = document.getElementById('sfxIcon');
+      const label = document.getElementById('sfxLabel');
+      if (isSFXEnabled) {
+        btn.className = "flex items-center space-x-1.5 bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow transition";
+        icon.className = "fa-solid fa-volume-high";
+        label.textContent = "Suara: ON";
+        showToast("Efek suara & pemandu diaktifkan!");
+      } else {
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        btn.className = "flex items-center space-x-1.5 bg-slate-600 hover:bg-slate-500 text-slate-200 px-3 py-1.5 rounded-full text-xs font-bold shadow transition";
+        icon.className = "fa-solid fa-volume-xmark";
+        label.textContent = "Suara: OFF";
+        showToast("Efek suara & pemandu dimatikan.");
+      }
+    }
+
+    /* --------------------------------------------------
+       2B. WEB AUDIO API (EFEK SUARA BENAR & SALAH)
+    -------------------------------------------------- */
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playCorrectTone() {
+      if (!isSFXEnabled) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        // Melodi arpeggio kemenangan cerah: C5 (523.25) -> E5 (659.25) -> G5 (783.99) -> C6 (1046.50)
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const now = audioCtx.currentTime;
+
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.36);
+        });
+      } catch (e) {
+        console.warn("Web Audio API error:", e);
+      }
+    }
+
+    function playWrongTone() {
+      if (!isSFXEnabled) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        // Nada lembut turun tanda kurang tepat: E4 (329.63) -> C4 (261.63)
+        const notes = [329.63, 261.63];
+        const now = audioCtx.currentTime;
+
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.32);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.34);
+        });
+      } catch (e) {
+        console.warn("Web Audio API error:", e);
+      }
+    }
+
+    /* --------------------------------------------------
+       3. SPEECH SYNTHESIS (SUARA PEMANDU CEWEK)
+    -------------------------------------------------- */
+    function speakFemaleIndo(text, forcePlay = false) {
+      if (!isSFXEnabled && !forcePlay) return;
+      if (!('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'id-ID';
+      utterance.rate = 1.02;
+      utterance.pitch = 1.18; // Pitch cerah khas suara pemandu perempuan
+
+      const voices = window.speechSynthesis.getVoices();
+      const femaleIndoVoice = voices.find(voice =>
+        voice.lang.includes('id') && (
+          voice.name.toLowerCase().includes('female') ||
+          voice.name.toLowerCase().includes('gadis') ||
+          voice.name.toLowerCase().includes('damayanti') ||
+          voice.name.toLowerCase().includes('google') ||
+          voice.name.toLowerCase().includes('zira')
+        )
+      ) || voices.find(voice => voice.lang.includes('id'));
+
+      if (femaleIndoVoice) {
+        utterance.voice = femaleIndoVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playGreetingVoice() {
+      if (!('speechSynthesis' in window)) {
+        showToast("Browser Anda tidak mendukung fitur suara pemandu.", "error");
+        return;
+      }
+
+      const typedName = document.getElementById('studentName').value.trim();
+      const greetingName = typedName ? typedName : "adik-adik pintar kelas 5 SD";
+      const textToSpeak = `Halo ${greetingName}! Selamat datang di Kuis Mata Pelajaran IPAS, Ilmu Pengetahuan Alam dan Sosial, Kelas 5 SD, dengan materi Mengenal Warisan Budaya Indonesia. Kenali budaya bangsamu dan jadilah generasi pelestari Nusantara. Semangat belajar ya!`;
+      speakFemaleIndo(textToSpeak, true);
+    }
+
+    function playAnswerVoiceFeedback(isCorrect) {
+      if (!isSFXEnabled) return;
+      const correctPhrases = [
+        "Hebat! Jawabanmu benar!",
+        "Wah pintar sekali, tepat!",
+        "Keren! Kamu benar!",
+        "Mantap! Jawabanmu sangat tepat!"
+      ];
+      const wrongPhrases = [
+        "Yah, kurang tepat nih. Yuk perhatikan penjelasannya!",
+        "Belum tepat, tetap semangat ya!",
+        "Oops, hampir benar! Coba cermati lagi penjelasannya ya."
+      ];
+
+      const chosenPhrase = isCorrect
+        ? correctPhrases[Math.floor(Math.random() * correctPhrases.length)]
+        : wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)];
+
+      // Jeda 320ms setelah lonceng Web Audio agar suara pemandu terdengar jernih
+      setTimeout(() => {
+        speakFemaleIndo(chosenPhrase);
+      }, 320);
+    }
+
+    // Load voices asynchronous
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    /* --------------------------------------------------
+       4. AUDIO BGM CONTROLLER
+    -------------------------------------------------- */
+    const bgmAudio = document.getElementById('bgmAudio');
+    const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+    const bgmIcon = document.getElementById('bgmIcon');
+    const bgmStatus = document.getElementById('bgmStatus');
+
+    function toggleBGM() {
+      if (isBGMPlaying) {
+        bgmAudio.pause();
+        isBGMPlaying = false;
+        bgmIcon.className = 'fa-solid fa-music';
+        bgmStatus.textContent = 'BGM Paused';
+      } else {
+        bgmAudio.play().then(() => {
+          isBGMPlaying = true;
+          bgmIcon.className = 'fa-solid fa-pause';
+          bgmStatus.textContent = 'Memutar Lagu';
+        }).catch(err => {
+          console.log("Autoplay ditolak browser. Interaksi pengguna diperlukan.", err);
+          showToast("Klik tombol musik sekali lagi untuk memutar lagu daerah!");
+        });
+      }
+    }
+
+    function adjustVolume(val) {
+      bgmAudio.volume = val;
+    }
+
+    function toggleAudioUrlInput() {
+      const container = document.getElementById('audioUrlContainer');
+      container.classList.toggle('hidden');
+    }
+
+    function handleLocalAudioUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      bgmAudio.src = objectUrl;
+      document.getElementById('bgmTrackName').textContent = file.name.replace(/\.[^/.]+$/, "");
+      bgmAudio.play().then(() => {
+        isBGMPlaying = true;
+        bgmIcon.className = 'fa-solid fa-pause';
+        bgmStatus.textContent = 'Lagu Daerah';
+        showToast(`Memutar lagu daerah: ${file.name}`);
+      }).catch(() => {
+        showToast("File lagu berhasil dimuat. Klik tombol play untuk memutar.");
+      });
+    }
+
+    function applyCustomAudio() {
+      const url = document.getElementById('customAudioUrl').value.trim();
+      if (url) {
+        bgmAudio.src = url;
+        document.getElementById('bgmTrackName').textContent = 'Lagu Daerah Kustom';
+        bgmAudio.play().then(() => {
+          isBGMPlaying = true;
+          bgmIcon.className = 'fa-solid fa-pause';
+          bgmStatus.textContent = 'Lagu Kustom';
+          showToast("Berhasil mengganti musik latar lagu daerah!");
+        }).catch(() => {
+          showToast("Gagal memuat URL audio tersebut. Pastikan link langsung ke file .mp3!", "error");
+        });
+      }
+    }
+
+    /* --------------------------------------------------
+       5. VALIDASI LOGIN & START QUIZ
+    -------------------------------------------------- */
+    function validateNameInput() {
+      const input = document.getElementById('studentName');
+      const startBtn = document.getElementById('startBtn');
+      const warning = document.getElementById('loginWarning');
+
+      if (input.value.trim().length >= 2) {
+        startBtn.disabled = false;
+        startBtn.classList.remove('cursor-not-allowed', 'opacity-60');
+        warning.classList.add('hidden');
+      } else {
+        startBtn.disabled = true;
+        startBtn.classList.add('cursor-not-allowed', 'opacity-60');
+      }
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById('studentName').value.trim();
+      const classInput = document.getElementById('studentClass').value;
+      if (!nameInput) {
+        document.getElementById('loginWarning').classList.remove('hidden');
+        return;
+      }
+
+      initAudioContext();
+      studentName = nameInput;
+      studentClass = classInput;
+      document.getElementById('displayStudentName').textContent = `${studentName} • ${studentClass} (IPAS)`;
+      document.getElementById('certStudentName').textContent = studentName;
+      document.getElementById('certStudentClass').textContent = `Siswa ${studentClass} • Mata Pelajaran IPAS`;
+
+      // Jalankan suara sambutan otomatis saat mulai kuis
+      playGreetingVoice();
+
+      // Coba jalankan BGM otomatis
+      if (!isBGMPlaying) {
+        toggleBGM();
+      }
+
+      // Switch screen
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('quizSection').classList.remove('hidden');
+
+      // Start timer & Render first question
+      startTimer();
+      renderQuestion();
+    }
+
+    /* --------------------------------------------------
+       6. TIMER FUNCTIONALITY
+    -------------------------------------------------- */
+    function startTimer() {
+      secondsElapsed = 0;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+        const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+
+    /* --------------------------------------------------
+       7. RENDER SOAL & NAVIGASI
+    -------------------------------------------------- */
+    function renderQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      
+      // Update Progress
+      const total = quizQuestions.length;
+      const currentNum = currentQuestionIndex + 1;
+      const percentage = Math.round((currentNum / total) * 100);
+
+      document.getElementById('questionProgressText').textContent = `Soal ${currentNum} dari ${total}`;
+      document.getElementById('progressPercentage').textContent = `${percentage}%`;
+      document.getElementById('progressBar').style.width = `${percentage}%`;
+
+      // Render Question Content
+      document.getElementById('questionText').textContent = `${currentNum}. ${q.question}`;
+      
+      // Container opsi
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      const selectedAns = userAnswers[currentQuestionIndex];
+
+      q.options.forEach((optText, idx) => {
+        const isSelected = selectedAns === idx;
+        let btnClasses = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-start space-x-3 text-sm md:text-base font-medium ";
+        
+        if (isSelected) {
+          btnClasses += "border-amber-500 bg-amber-50 text-amber-900 shadow-md ring-2 ring-amber-300";
+        } else {
+          btnClasses += "border-slate-200 bg-slate-50 hover:bg-amber-50/50 hover:border-amber-300 text-slate-700";
+        }
+
+        const optBtn = document.createElement('button');
+        optBtn.className = btnClasses;
+        optBtn.onclick = () => selectOption(idx);
+        optBtn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg ${isSelected ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'} flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+            ${labels[idx]}
+          </span>
+          <span class="flex-grow">${optText}</span>
+        `;
+        container.appendChild(optBtn);
+      });
+
+      // Feedback display jika sudah dijawab
+      const feedbackBox = document.getElementById('feedbackBox');
+      if (selectedAns !== null) {
+        feedbackBox.classList.remove('hidden');
+        if (selectedAns === q.answer) {
+          feedbackBox.className = "p-4 rounded-xl border border-green-300 bg-green-50 text-green-900 text-sm font-medium";
+          feedbackBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-2"></i><strong>Jawabanmu Tepat!</strong> (+10 Poin)<br><span class="text-xs text-green-700 mt-1 block">${q.explanation}</span>`;
+        } else {
+          feedbackBox.className = "p-4 rounded-xl border border-red-300 bg-red-50 text-red-900 text-sm font-medium";
+          feedbackBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-2"></i><strong>Kurang Tepat.</strong> Jawaban benar: <u>${labels[q.answer]}. ${q.options[q.answer]}</u><br><span class="text-xs text-red-700 mt-1 block">${q.explanation}</span>`;
+        }
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Update Nav Buttons
+      const nextBtn = document.getElementById('nextBtn');
+      const prevBtn = document.getElementById('prevBtn');
+
+      if (currentQuestionIndex > 0) {
+        prevBtn.classList.remove('hidden');
+      } else {
+        prevBtn.classList.add('hidden');
+      }
+
+      if (selectedAns !== null) {
+        nextBtn.disabled = false;
+        nextBtn.classList.remove('cursor-not-allowed', 'opacity-50');
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.add('cursor-not-allowed', 'opacity-50');
+      }
+
+      if (currentQuestionIndex === quizQuestions.length - 1) {
+        nextBtn.querySelector('span').textContent = 'Selesai & Lihat Sertifikat';
+      } else {
+        nextBtn.querySelector('span').textContent = 'Selanjutnya';
+      }
+
+      calculateLiveScore();
+    }
+
+    function selectOption(index) {
+      userAnswers[currentQuestionIndex] = index;
+      const isCorrect = index === quizQuestions[currentQuestionIndex].answer;
+
+      // Putar efek suara lonceng/nada dan suara pemandu cewek
+      if (isCorrect) {
+        playCorrectTone();
+      } else {
+        playWrongTone();
+      }
+      playAnswerVoiceFeedback(isCorrect);
+
+      renderQuestion();
+    }
+
+    /* --------------------------------------------------
+       8. KALKULASI SKOR & NAVIGASI HALAMAN SOAL
+    -------------------------------------------------- */
+    function calculateLiveScore() {
+      let score = 0;
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null && ans === quizQuestions[idx].answer) {
+          score += 10;
+        }
+      });
+      document.getElementById('liveScore').textContent = `${score} / 100 Poin`;
+      return score;
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (userAnswers[currentQuestionIndex] === null) return;
+
+      if (currentQuestionIndex < quizQuestions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    /* --------------------------------------------------
+       9. SELESAI KUIS & GENERATE SERTIFIKAT (SKALA 100)
+    -------------------------------------------------- */
+    function finishQuiz() {
+      stopTimer();
+
+      let correctCount = 0;
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null && ans === quizQuestions[idx].answer) {
+          correctCount++;
+        }
+      });
+
+      const finalScore = correctCount * 10;
+      const finalTimeText = document.getElementById('timerDisplay').textContent;
+
+      // Tampilkan Ringkasan Hasil
+      document.getElementById('finalScoreDisplay').textContent = finalScore;
+      document.getElementById('correctAnswersCount').textContent = `${correctCount} / 10`;
+      document.getElementById('finalTimeDisplay').textContent = finalTimeText;
+
+      // Pesan Motivasi & Predikat Sertifikat berdasarkan Skala 100
+      let motivationText = "";
+      let predicateText = "";
+
+      if (finalScore >= 90) {
+        predicateText = "SANGAT MEMUASKAN (DUTA BUDAYA CILIK)";
+        motivationText = `Luar biasa, ${studentName}! Kamu meraih nilai ${finalScore}/100. Pengetahuanmu tentang warisan budaya Nusantara sangat hebat!`;
+      } else if (finalScore >= 70) {
+        predicateText = "BAIK (SAHABAT BUDAYA)";
+        motivationText = `Bagus sekali, ${studentName}! Kamu meraih nilai ${finalScore}/100. Terus cintai dan pelajari kekayaan budaya Indonesia ya!`;
+      } else {
+        predicateText = "TERUS SEMANGAT BELAJAR BUDAYA";
+        motivationText = `Tetap semangat, ${studentName}! Nilai kamu ${finalScore}/100. Ayo baca kembali materi warisan budaya dan coba kuis ini lagi!`;
+      }
+
+      document.getElementById('resultMotivation').textContent = motivationText;
+      document.getElementById('certScore').textContent = `${finalScore} / 100 Poin`;
+      document.getElementById('certGrade').textContent = predicateText;
+
+      // Isi Tanggal & Kode Registrasi Sertifikat
+      const today = new Date();
+      const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('certDate').textContent = `Tanggal: ${today.toLocaleDateString('id-ID', dateOptions)}`;
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      document.getElementById('certCode').textContent = `${today.getFullYear()}-${randomNum}`;
+
+      // Pindah ke layar hasil & sertifikat
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+
+      speakFemaleIndo(`Selamat ${studentName}, kamu telah menyelesaikan kuis dengan skor akhir ${finalScore} dari 100 poin!`);
+    }
+
+    function restartQuiz() {
+      currentQuestionIndex = 0;
+      userAnswers = new Array(quizQuestions.length).fill(null);
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('quizSection').classList.remove('hidden');
+      startTimer();
+      renderQuestion();
+    }
+
+    /* --------------------------------------------------
+       10. CETAK / UNDUH SERTIFIKAT
+    -------------------------------------------------- */
+    function printCertificate() {
+      window.print();
+    }
+  </script>
+</body>
+</html>
