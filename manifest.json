@@ -1,0 +1,33 @@
+{
+  "name": "Petualangan Warisan Budaya Indonesia",
+  "short_name": "Warisan Budaya",
+  "description": "Media pembelajaran digital interaktif berbasis game petualangan edukatif untuk siswa Sekolah Dasar — mengenal warisan budaya Indonesia.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "id",
+  "background_color": "#1e95e8",
+  "theme_color": "#1e95e8",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
