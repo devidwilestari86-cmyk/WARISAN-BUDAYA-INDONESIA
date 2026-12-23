@@ -183,15 +183,17 @@
 
     // Sinkronkan seluruh kontrol audio (Cover + HUD + Popover)
     const on = window.GameAudio.isMusicOn();
+    const playing = window.GameAudio.isMusicPlaying();
+    const blocked = window.GameAudio.isAutoplayBlocked();
     const sfxOn = window.GameAudio.isSfxOn();
     const volPct = Math.round(window.GameAudio.getMusicVolume() * 100);
 
-    $("music-icon").textContent = on ? "♪" : "✕";
-    $("music-text").textContent = on ? "Musik ON" : "Musik OFF";
+    $("music-icon").textContent = on ? (playing ? "♪" : "▶") : "✕";
+    $("music-text").textContent = on ? (blocked ? "Putar Musik" : "Musik ON") : "Musik OFF";
     $("btn-hud-music").classList.toggle("off", !on);
 
-    $("cover-music-icon").textContent = on ? "♪" : "✕";
-    $("cover-music-label").textContent = on ? "Musik ON" : "Musik OFF";
+    $("cover-music-icon").textContent = on ? (playing ? "♪" : "▶") : "✕";
+    $("cover-music-label").textContent = on ? (blocked ? "Putar Musik" : "Musik ON") : "Musik OFF";
     $("btn-cover-music").classList.toggle("off", !on);
 
     $("btn-cover-sfx").textContent = sfxOn ? "✨ SFX ON" : "✨ SFX OFF";
@@ -833,9 +835,16 @@
 
     // Kontrol Musik Nusantara ON/OFF, Volume Slider & SFX ON/OFF
     const toggleMusic = () => {
+      const wasPlaying = window.GameAudio.isMusicPlaying();
       const on = window.GameAudio.toggleMusic();
       updateHUD();
-      showToast(on ? "♪ Musik Nusantara ON" : "♪ Musik Nusantara OFF", 1600);
+      if (!on) {
+        showToast("♪ Musik Nusantara OFF", 1600);
+      } else if (!wasPlaying) {
+        showToast("♪ Musik Nusantara diputar", 1600);
+      } else {
+        showToast("♪ Musik Nusantara ON", 1600);
+      }
     };
     const toggleSfx = () => {
       const on = window.GameAudio.toggleSfx();
@@ -882,12 +891,11 @@
       }
     });
 
-    // Mulai musik pada gesture terpercaya (click/touchend/pointerup/keydown) hingga musik benar-benar berputar
+    // Mulai musik pada gesture terpercaya (click/touchend/keydown) hingga musik benar-benar berputar
     const removeUnlockListeners = () => {
-      document.removeEventListener("click", unlockGesture);
-      document.removeEventListener("touchend", unlockGesture);
-      document.removeEventListener("pointerup", unlockGesture);
-      document.removeEventListener("keydown", unlockGesture);
+      document.removeEventListener("click", unlockGesture, true);
+      document.removeEventListener("touchend", unlockGesture, true);
+      document.removeEventListener("keydown", unlockGesture, true);
     };
     const unlockGesture = (e) => {
       if (e && e.target && e.target.closest && e.target.closest("#btn-cover-music, #btn-hud-music, #pop-toggle-music")) {
@@ -901,10 +909,9 @@
         window.GameAudio.unlockAndStart();
       }
     };
-    document.addEventListener("click", unlockGesture);
-    document.addEventListener("touchend", unlockGesture);
-    document.addEventListener("pointerup", unlockGesture);
-    document.addEventListener("keydown", unlockGesture);
+    document.addEventListener("click", unlockGesture, true);
+    document.addEventListener("touchend", unlockGesture, true);
+    document.addEventListener("keydown", unlockGesture, true);
 
     window.GameAudio.onMusicState((playing) => {
       if (playing) removeUnlockListeners();

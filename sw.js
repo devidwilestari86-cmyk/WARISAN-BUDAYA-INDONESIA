@@ -1,14 +1,14 @@
 /* Service Worker untuk PWA Petualangan Warisan Budaya Indonesia */
-const CACHE_NAME = "pwbi-cache-v3";
+const CACHE_NAME = "pwbi-cache-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css",
-  "./js/data.js",
-  "./js/audio.js",
-  "./js/map.js",
-  "./js/app.js",
+  "./css/style.css?v=4",
+  "./js/data.js?v=4",
+  "./js/audio.js?v=4",
+  "./js/map.js?v=4",
+  "./js/app.js?v=4",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png"

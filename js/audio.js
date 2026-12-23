@@ -26,6 +26,8 @@ window.GameAudio = (function () {
   let musicStateCb = null;
   let bgmStartedOnce = false;
   let bgmActuallyPlaying = false;
+  let bgmPlayInFlight = false;
+  let autoplayBlocked = false;
   let pausedByVisibility = false;
   let cachedVoices = [];
   let lastSfxTime = 0;
@@ -144,7 +146,8 @@ window.GameAudio = (function () {
 
   function ensureBgm() {
     if (!bgm) {
-      bgm = new Audio("assets/audio/nusantara-bgm.mp3");
+      const domAudio = document.getElementById("bgm-audio");
+      bgm = domAudio || new Audio("assets/audio/nusantara-bgm.mp3");
       bgm.loop = true;
       bgm.preload = "auto";
       bgm.playsInline = true;
@@ -153,20 +156,25 @@ window.GameAudio = (function () {
       bgm.addEventListener("playing", () => {
         bgmStartedOnce = true;
         bgmActuallyPlaying = true;
+        bgmPlayInFlight = false;
+        autoplayBlocked = false;
         pausedByVisibility = false;
         notifyMusicState(true);
       });
       bgm.addEventListener("pause", () => {
         bgmActuallyPlaying = false;
+        bgmPlayInFlight = false;
         notifyMusicState(false);
       });
       bgm.addEventListener("ended", () => {
         bgmActuallyPlaying = false;
+        bgmPlayInFlight = false;
         notifyMusicState(false);
       });
       bgm.addEventListener("error", () => {
         bgmStartedOnce = false;
         bgmActuallyPlaying = false;
+        bgmPlayInFlight = false;
         notifyMusicState(false);
       });
       applyBgmVolume();
@@ -413,21 +421,34 @@ window.GameAudio = (function () {
       return isMusicActuallyPlaying();
     },
 
+    isAutoplayBlocked() {
+      return autoplayBlocked && prefs.musicOn && !isMusicActuallyPlaying();
+    },
+
     // Coba putar otomatis saat halaman baru dibuka (berhasil bila browser mengizinkan autoplay)
     tryAutoplay() {
-      if (!prefs.musicOn || isMusicActuallyPlaying()) return;
+      if (!prefs.musicOn || isMusicActuallyPlaying() || bgmPlayInFlight) return;
       const m = ensureBgm();
       applyBgmVolume();
+      bgmPlayInFlight = true;
       const p = m.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          bgmPlayInFlight = false;
+          autoplayBlocked = false;
+        }).catch(() => {
+          bgmPlayInFlight = false;
           bgmActuallyPlaying = false;
           bgmStartedOnce = false;
+          autoplayBlocked = true;
+          notifyMusicState(false);
         });
+      } else {
+        bgmPlayInFlight = false;
       }
     },
 
-    // Dipanggil pada interaksi pengguna (click/touchend/pointerup/keydown) hingga musik benar-benar mulai berputar
+    // Dipanggil pada interaksi pengguna (click/touchend/keydown) hingga musik benar-benar mulai berputar
     unlockAndStart() {
       ensureContext();
       if (prefs.musicOn && !isMusicActuallyPlaying()) {
@@ -436,6 +457,7 @@ window.GameAudio = (function () {
     },
 
     playMusic() {
+      if (bgmPlayInFlight) return;
       const m = ensureBgm();
       prefs.musicOn = true;
       pausedByVisibility = false;
@@ -444,22 +466,31 @@ window.GameAudio = (function () {
       if (m.error) {
         try { m.load(); } catch (e) {}
       }
+      bgmPlayInFlight = true;
       const p = m.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
+          bgmPlayInFlight = false;
           bgmStartedOnce = true;
+          autoplayBlocked = false;
         }).catch(() => {
+          bgmPlayInFlight = false;
           // Jangan tandai sudah mulai jika diblokir autoplay mobile, agar dicoba lagi pada tap berikutnya
           bgmStartedOnce = false;
           bgmActuallyPlaying = false;
+          autoplayBlocked = true;
+          notifyMusicState(false);
         });
       } else {
+        bgmPlayInFlight = false;
         bgmStartedOnce = !m.paused;
       }
     },
 
     pauseMusic() {
       pausedByVisibility = false;
+      bgmPlayInFlight = false;
+      autoplayBlocked = false;
       bgmActuallyPlaying = false;
       if (bgm && !bgm.paused) bgm.pause();
       prefs.musicOn = false;
