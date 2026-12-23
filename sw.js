@@ -1,5 +1,7 @@
-/* Service Worker untuk PWA Petualangan Warisan Budaya Indonesia */
-const CACHE_NAME = "pwbi-cache-v1";
+/* Service Worker untuk PWA Petualangan Warisan Budaya Indonesia
+   v2: Audio (.mp3/.m4a/.wav) dan request Range TIDAK di-intercept oleh cache
+       agar streaming audio di Chrome Android & iOS Safari selalu lancar. */
+const CACHE_NAME = "pwbi-cache-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,6 +36,14 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
+
+  // Jangan intercept file audio atau HTTP Range request (penting untuk Chrome Android!)
+  if (
+    event.request.headers.has("range") ||
+    /\.(mp3|m4a|wav|ogg|aac)$/i.test(reqUrl.pathname)
+  ) {
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

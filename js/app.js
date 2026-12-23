@@ -799,6 +799,7 @@
       }
     };
     window.GameAudio.onNarrationState(updateVoiceStatus);
+    window.GameAudio.onBgmError(msg => showToast(msg, 3400));
 
     const doPlayVoice = () => { window.GameAudio.playNarration(); };
     const doStopVoice = () => { window.GameAudio.stopNarration(); };
