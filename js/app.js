@@ -142,7 +142,7 @@
     }
 
     updateHUD();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
 
     // Hooks saat masuk halaman tertentu
     if (screenId === "map-materi") renderMateriMap();
@@ -576,6 +576,7 @@
 
     if (isCorrect) {
       btn.classList.add("opt-correct");
+      container.querySelectorAll(".quiz-opt-btn").forEach(b => { b.disabled = true; });
       if (state.quizFirstAttempt[q.num] === undefined) {
         state.quizFirstAttempt[q.num] = true;
       }
@@ -856,7 +857,8 @@
     $("pop-vol-slider").addEventListener("input", onVolumeInput);
 
     // Popover Pengaturan Audio
-    $("btn-hud-audio").addEventListener("click", () => {
+    $("btn-hud-audio").addEventListener("click", (e) => {
+      e.stopPropagation();
       window.GameAudio.click();
       $("audio-popover").classList.toggle("hidden");
     });
@@ -864,13 +866,39 @@
       window.GameAudio.click();
       $("audio-popover").classList.add("hidden");
     });
+    // Tutup popover audio saat klik/tap di luar popover atau menekan Escape
+    document.addEventListener("click", (e) => {
+      const pop = $("audio-popover");
+      const trigger = $("btn-hud-audio");
+      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !trigger.contains(e.target)) {
+        pop.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("audio-popover").classList.add("hidden");
+        $("modal-detail").classList.add("hidden");
+        $("modal-reset-confirm").classList.add("hidden");
+      }
+    });
 
-    // Mulai musik pada interaksi pertama bila aktif (aman dari blokir autoplay)
-    const firstGesture = () => {
-      window.GameAudio.unlockAndStart();
-      document.removeEventListener("pointerdown", firstGesture);
+    // Mulai musik pada gesture terpercaya (click/touchend/keydown) agar lolos kebijakan autoplay mobile (iOS/Android)
+    const unlockGesture = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest("#btn-cover-music, #btn-hud-music, #pop-toggle-music")) {
+        return;
+      }
+      if (window.GameAudio.isMusicOn() && !window.GameAudio.isMusicPlaying()) {
+        window.GameAudio.unlockAndStart();
+      }
+      if (window.GameAudio.isMusicPlaying() || !window.GameAudio.isMusicOn()) {
+        document.removeEventListener("click", unlockGesture);
+        document.removeEventListener("touchend", unlockGesture);
+        document.removeEventListener("keydown", unlockGesture);
+      }
     };
-    document.addEventListener("pointerdown", firstGesture, { once: true });
+    document.addEventListener("click", unlockGesture);
+    document.addEventListener("touchend", unlockGesture);
+    document.addEventListener("keydown", unlockGesture);
 
     // Cegah akses halaman terkunci via URL hash manual
     window.addEventListener("hashchange", () => {

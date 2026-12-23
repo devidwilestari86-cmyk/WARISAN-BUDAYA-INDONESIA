@@ -24,8 +24,10 @@ window.GameAudio = (function () {
   let duckFactor = 1.0; // 1.0 = normal, 0.16 = saat narasi guru diputar
   let narrationStateCb = null;
   let bgmStartedOnce = false;
+  let pausedByVisibility = false;
   let cachedVoices = [];
   let lastSfxTime = 0;
+  let greetingWatchdog = null;
 
   // Muat daftar suara Bahasa Indonesia (untuk pujian & penyemangat kuis)
   function refreshVoices() {
@@ -98,11 +100,10 @@ window.GameAudio = (function () {
       utt.onerror = restore;
       speechRestoreTimer = setTimeout(restore, 3800);
 
-      // Beri jeda singkat agar "ting!" / "oh-oh" terdengar jelas di depan suara
-      setTimeout(() => {
-        if (!prefs.sfxOn) return;
+      // Panggil langsung di dalam user gesture agar tidak diblokir iOS Safari / browser mobile
+      if (prefs.sfxOn) {
         window.speechSynthesis.speak(utt);
-      }, kind === "correct" ? 240 : 280);
+      }
     } catch (e) {
       duckFactor = 1.0;
       applyBgmVolume();
@@ -144,14 +145,30 @@ window.GameAudio = (function () {
       bgm = new Audio("assets/audio/nusantara-bgm.mp3");
       bgm.loop = true;
       bgm.preload = "auto";
+      bgm.playsInline = true;
+      bgm.setAttribute("playsinline", "");
+      bgm.setAttribute("webkit-playsinline", "");
+      bgm.addEventListener("playing", () => {
+        bgmStartedOnce = true;
+        pausedByVisibility = false;
+      });
+      bgm.addEventListener("error", () => {
+        bgmStartedOnce = false;
+      });
       applyBgmVolume();
     }
     return bgm;
   }
 
+  function isMusicActuallyPlaying() {
+    return !!(bgm && !bgm.paused && !bgm.ended);
+  }
+
   function applyBgmVolume() {
     if (!bgm) return;
-    bgm.volume = Math.max(0, Math.min(1, prefs.musicVolume * duckFactor));
+    try {
+      bgm.volume = Math.max(0, Math.min(1, prefs.musicVolume * duckFactor));
+    } catch (e) {}
   }
 
   function setDuck(factor, autoRestoreMs = 0) {
@@ -164,7 +181,7 @@ window.GameAudio = (function () {
     if (autoRestoreMs > 0) {
       duckTimer = setTimeout(() => {
         // Hanya pulihkan jika narasi guru sedang tidak berjalan
-        if (!narration || narration.paused) {
+        if (!isGreetingSpeaking && (!narration || narration.paused)) {
           duckFactor = 1.0;
           applyBgmVolume();
         }
@@ -176,6 +193,9 @@ window.GameAudio = (function () {
     if (!narration) {
       narration = new Audio("assets/audio/welcome.m4a");
       narration.preload = "auto";
+      narration.playsInline = true;
+      narration.setAttribute("playsinline", "");
+      narration.setAttribute("webkit-playsinline", "");
       narration.volume = 1.0;
       narration.addEventListener("play", () => {
         setDuck(0.14, 0); // Turunkan volume musik saat guru menyapa
@@ -197,6 +217,45 @@ window.GameAudio = (function () {
     return narration;
   }
 
+  function playRecordedNarration() {
+    isGreetingSpeaking = false;
+    cancelSpeech();
+    if (greetingWatchdog) {
+      clearTimeout(greetingWatchdog);
+      greetingWatchdog = null;
+    }
+    const n = ensureNarration();
+    try {
+      n.currentTime = 0;
+    } catch (e) {}
+    const p = n.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        duckFactor = 1.0;
+        applyBgmVolume();
+        notifyNarrationState("error");
+      });
+    }
+  }
+
+  // Jeda musik saat pindah aplikasi / layar dikunci di HP, lalu lanjutkan saat kembali
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (bgm && !bgm.paused) {
+        pausedByVisibility = true;
+        bgm.pause();
+      }
+    } else if (pausedByVisibility && prefs.musicOn) {
+      pausedByVisibility = false;
+      const p = bgm.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          bgmStartedOnce = false;
+        });
+      }
+    }
+  });
+
   function notifyNarrationState(status) {
     if (typeof narrationStateCb === "function") narrationStateCb(status);
   }
@@ -208,16 +267,16 @@ window.GameAudio = (function () {
   // Kontrol suara sapaan guru berbahasa Indonesia dengan nama lengkap guru
   function speakGreeting() {
     cancelSpeech();
+    if (greetingWatchdog) {
+      clearTimeout(greetingWatchdog);
+      greetingWatchdog = null;
+    }
     if (narration && !narration.paused) {
       narration.pause();
       narration.currentTime = 0;
     }
     if (!("speechSynthesis" in window)) {
-      // Fallback ke rekaman asli bila browser tidak mendukung Speech Synthesis
-      const n = ensureNarration();
-      n.currentTime = 0;
-      const p = n.play();
-      if (p && p.catch) p.catch(() => notifyNarrationState("error"));
+      playRecordedNarration();
       return;
     }
 
@@ -230,6 +289,7 @@ window.GameAudio = (function () {
       utt.pitch = 1.12;
       utt.volume = 1.0;
 
+      let started = false;
       isGreetingSpeaking = true;
       setDuck(0.14, 0);
       notifyNarrationState("playing");
@@ -237,6 +297,10 @@ window.GameAudio = (function () {
       const finish = (status) => {
         if (!isGreetingSpeaking) return;
         isGreetingSpeaking = false;
+        if (greetingWatchdog) {
+          clearTimeout(greetingWatchdog);
+          greetingWatchdog = null;
+        }
         if (speechRestoreTimer) {
           clearTimeout(speechRestoreTimer);
           speechRestoreTimer = null;
@@ -246,15 +310,34 @@ window.GameAudio = (function () {
         notifyNarrationState(status);
       };
 
+      utt.onstart = () => {
+        started = true;
+        if (greetingWatchdog) {
+          clearTimeout(greetingWatchdog);
+          greetingWatchdog = null;
+        }
+      };
       utt.onend = () => finish("ended");
-      utt.onerror = () => finish("error");
+      utt.onerror = () => {
+        if (!started) {
+          // Fallback otomatis ke rekaman welcome.m4a bila TTS gagal di mobile
+          playRecordedNarration();
+        } else {
+          finish("error");
+        }
+      };
+
+      // Watchdog: di beberapa browser mobile, speechSynthesis diam tanpa memicu error
+      greetingWatchdog = setTimeout(() => {
+        if (isGreetingSpeaking && !started && !window.speechSynthesis.speaking) {
+          playRecordedNarration();
+        }
+      }, 900);
+
       speechRestoreTimer = setTimeout(() => finish("ended"), 14000);
       window.speechSynthesis.speak(utt);
     } catch (e) {
-      isGreetingSpeaking = false;
-      duckFactor = 1.0;
-      applyBgmVolume();
-      notifyNarrationState("error");
+      playRecordedNarration();
     }
   }
 
@@ -301,38 +384,56 @@ window.GameAudio = (function () {
     },
 
     isNarrationPlaying() {
-      return !!(narration && !narration.paused && !narration.ended);
+      return isGreetingSpeaking || !!(narration && !narration.paused && !narration.ended);
     },
 
-    // Dipanggil pada interaksi pertama pengguna agar tidak diblokir autoplay browser
+    isMusicPlaying() {
+      return isMusicActuallyPlaying();
+    },
+
+    // Dipanggil pada interaksi pengguna (click/touchend/keydown) hingga musik benar-benar mulai berputar
     unlockAndStart() {
       ensureContext();
-      if (prefs.musicOn && !bgmStartedOnce) {
+      if (prefs.musicOn && !isMusicActuallyPlaying()) {
         this.playMusic();
-        bgmStartedOnce = true;
       }
     },
 
     playMusic() {
       const m = ensureBgm();
       prefs.musicOn = true;
+      pausedByVisibility = false;
       savePrefs();
       applyBgmVolume();
+      if (m.error) {
+        try { m.load(); } catch (e) {}
+      }
       const p = m.play();
-      if (p && p.catch) p.catch(() => {});
-      bgmStartedOnce = true;
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          bgmStartedOnce = true;
+        }).catch(() => {
+          // Jangan tandai sudah mulai jika diblokir autoplay mobile, agar dicoba lagi pada tap berikutnya
+          bgmStartedOnce = false;
+        });
+      } else {
+        bgmStartedOnce = !m.paused;
+      }
     },
 
     pauseMusic() {
+      pausedByVisibility = false;
       if (bgm && !bgm.paused) bgm.pause();
       prefs.musicOn = false;
       savePrefs();
     },
 
     toggleMusic() {
-      if (prefs.musicOn) {
+      // Jika status ON tapi musik belum berputar (karena blokir autoplay mobile), mulai putar musiknya
+      if (prefs.musicOn && isMusicActuallyPlaying()) {
         this.pauseMusic();
       } else {
+        ensureContext();
         this.playMusic();
         this.click();
       }
@@ -367,6 +468,10 @@ window.GameAudio = (function () {
 
     stopNarration() {
       isGreetingSpeaking = false;
+      if (greetingWatchdog) {
+        clearTimeout(greetingWatchdog);
+        greetingWatchdog = null;
+      }
       cancelSpeech();
       if (narration) {
         narration.pause();
