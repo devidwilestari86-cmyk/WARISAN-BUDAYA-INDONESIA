@@ -882,23 +882,34 @@
       }
     });
 
-    // Mulai musik pada gesture terpercaya (click/touchend/keydown) agar lolos kebijakan autoplay mobile (iOS/Android)
+    // Mulai musik pada gesture terpercaya (click/touchend/pointerup/keydown) hingga musik benar-benar berputar
+    const removeUnlockListeners = () => {
+      document.removeEventListener("click", unlockGesture);
+      document.removeEventListener("touchend", unlockGesture);
+      document.removeEventListener("pointerup", unlockGesture);
+      document.removeEventListener("keydown", unlockGesture);
+    };
     const unlockGesture = (e) => {
       if (e && e.target && e.target.closest && e.target.closest("#btn-cover-music, #btn-hud-music, #pop-toggle-music")) {
         return;
       }
-      if (window.GameAudio.isMusicOn() && !window.GameAudio.isMusicPlaying()) {
-        window.GameAudio.unlockAndStart();
+      if (!window.GameAudio.isMusicOn()) {
+        removeUnlockListeners();
+        return;
       }
-      if (window.GameAudio.isMusicPlaying() || !window.GameAudio.isMusicOn()) {
-        document.removeEventListener("click", unlockGesture);
-        document.removeEventListener("touchend", unlockGesture);
-        document.removeEventListener("keydown", unlockGesture);
+      if (!window.GameAudio.isMusicPlaying()) {
+        window.GameAudio.unlockAndStart();
       }
     };
     document.addEventListener("click", unlockGesture);
     document.addEventListener("touchend", unlockGesture);
+    document.addEventListener("pointerup", unlockGesture);
     document.addEventListener("keydown", unlockGesture);
+
+    window.GameAudio.onMusicState((playing) => {
+      if (playing) removeUnlockListeners();
+      updateHUD();
+    });
 
     // Cegah akses halaman terkunci via URL hash manual
     window.addEventListener("hashchange", () => {
@@ -1033,5 +1044,7 @@
     updateHUD();
     // Selalu buka di Cover agar siswa menyapa layar utama lebih dulu
     goTo("cover");
+    // Coba putar musik otomatis saat halaman dibuka (bila diblokir browser mobile, langsung menyala pada sentuhan pertama)
+    window.GameAudio.tryAutoplay();
   });
 })();

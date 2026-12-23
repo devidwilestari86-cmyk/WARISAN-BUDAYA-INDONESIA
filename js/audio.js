@@ -23,7 +23,9 @@ window.GameAudio = (function () {
   let speechRestoreTimer = null;
   let duckFactor = 1.0; // 1.0 = normal, 0.16 = saat narasi guru diputar
   let narrationStateCb = null;
+  let musicStateCb = null;
   let bgmStartedOnce = false;
+  let bgmActuallyPlaying = false;
   let pausedByVisibility = false;
   let cachedVoices = [];
   let lastSfxTime = 0;
@@ -150,18 +152,34 @@ window.GameAudio = (function () {
       bgm.setAttribute("webkit-playsinline", "");
       bgm.addEventListener("playing", () => {
         bgmStartedOnce = true;
+        bgmActuallyPlaying = true;
         pausedByVisibility = false;
+        notifyMusicState(true);
+      });
+      bgm.addEventListener("pause", () => {
+        bgmActuallyPlaying = false;
+        notifyMusicState(false);
+      });
+      bgm.addEventListener("ended", () => {
+        bgmActuallyPlaying = false;
+        notifyMusicState(false);
       });
       bgm.addEventListener("error", () => {
         bgmStartedOnce = false;
+        bgmActuallyPlaying = false;
+        notifyMusicState(false);
       });
       applyBgmVolume();
     }
     return bgm;
   }
 
+  function notifyMusicState(playing) {
+    if (typeof musicStateCb === "function") musicStateCb(playing);
+  }
+
   function isMusicActuallyPlaying() {
-    return !!(bgm && !bgm.paused && !bgm.ended);
+    return bgmActuallyPlaying && !!(bgm && !bgm.paused && !bgm.ended);
   }
 
   function applyBgmVolume() {
@@ -367,6 +385,10 @@ window.GameAudio = (function () {
       narrationStateCb = cb;
     },
 
+    onMusicState(cb) {
+      musicStateCb = cb;
+    },
+
     getPrefs() {
       return Object.assign({}, prefs);
     },
@@ -391,7 +413,21 @@ window.GameAudio = (function () {
       return isMusicActuallyPlaying();
     },
 
-    // Dipanggil pada interaksi pengguna (click/touchend/keydown) hingga musik benar-benar mulai berputar
+    // Coba putar otomatis saat halaman baru dibuka (berhasil bila browser mengizinkan autoplay)
+    tryAutoplay() {
+      if (!prefs.musicOn || isMusicActuallyPlaying()) return;
+      const m = ensureBgm();
+      applyBgmVolume();
+      const p = m.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          bgmActuallyPlaying = false;
+          bgmStartedOnce = false;
+        });
+      }
+    },
+
+    // Dipanggil pada interaksi pengguna (click/touchend/pointerup/keydown) hingga musik benar-benar mulai berputar
     unlockAndStart() {
       ensureContext();
       if (prefs.musicOn && !isMusicActuallyPlaying()) {
@@ -415,6 +451,7 @@ window.GameAudio = (function () {
         }).catch(() => {
           // Jangan tandai sudah mulai jika diblokir autoplay mobile, agar dicoba lagi pada tap berikutnya
           bgmStartedOnce = false;
+          bgmActuallyPlaying = false;
         });
       } else {
         bgmStartedOnce = !m.paused;
@@ -423,6 +460,7 @@ window.GameAudio = (function () {
 
     pauseMusic() {
       pausedByVisibility = false;
+      bgmActuallyPlaying = false;
       if (bgm && !bgm.paused) bgm.pause();
       prefs.musicOn = false;
       savePrefs();
@@ -445,6 +483,10 @@ window.GameAudio = (function () {
       prefs.musicVolume = v;
       savePrefs();
       applyBgmVolume();
+      if (prefs.musicOn && v > 0 && !isMusicActuallyPlaying()) {
+        ensureContext();
+        this.playMusic();
+      }
       return v;
     },
 
