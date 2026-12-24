@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Petualangan Warisan Budaya Indonesia</title>
   <meta name="description" content="Media pembelajaran digital interaktif berbasis game petualangan untuk siswa SD — mengenal warisan budaya Indonesia." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
   <div id="app-shell">
@@ -384,7 +384,7 @@
       <section id="screen-map-materi" class="screen screen-map">
         <div class="map-top-strip">
           <div class="map-title-badge">
-            <span class="map-title-main">PETA PETUALANGAN</span>
+            <span>PETA PETUALANGAN</span>
             <small id="materi-map-hint">Klik pos yang menyala untuk memulai perjalanan! ⛵</small>
           </div>
         </div>
@@ -560,7 +560,7 @@
       <section id="screen-map-kuis" class="screen screen-map">
         <div class="map-top-strip">
           <div class="map-title-badge map-title-kuis">
-            <span class="map-title-main">PETA KUIS</span>
+            <span>PETA KUIS</span>
             <small id="kuis-map-hint">Klik Soal 1 untuk mulai tantangan! 🌟</small>
           </div>
         </div>
@@ -830,15 +830,6 @@
 
     <!-- KONFETI PERAYAAN GLOBAL -->
     <div class="confetti-layer" id="confetti-layer"></div>
-
-    <!-- OVERLAY PUTAR HP KE POSISI LANDSCAPE (Hanya muncul di HP posisi tegak) -->
-    <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
-      <div class="rotate-card">
-        <div class="rotate-phone-icon" aria-hidden="true">📱</div>
-        <h2>Putar HP ke posisi landscape</h2>
-        <p>Agar tampilan permainan, gambar, dan peta terlihat penuh, utuh, dan seru! 🔄</p>
-      </div>
-    </div>
 
     <!-- TOAST NOTIFIKASI RINGAN -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
