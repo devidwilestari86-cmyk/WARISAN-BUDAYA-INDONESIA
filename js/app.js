@@ -142,7 +142,7 @@
     }
 
     updateHUD();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
 
     // Hooks saat masuk halaman tertentu
     if (screenId === "map-materi") renderMateriMap();
@@ -183,15 +183,17 @@
 
     // Sinkronkan seluruh kontrol audio (Cover + HUD + Popover)
     const on = window.GameAudio.isMusicOn();
+    const playing = window.GameAudio.isMusicPlaying();
+    const blocked = window.GameAudio.isAutoplayBlocked();
     const sfxOn = window.GameAudio.isSfxOn();
     const volPct = Math.round(window.GameAudio.getMusicVolume() * 100);
 
-    $("music-icon").textContent = on ? "♪" : "✕";
-    $("music-text").textContent = on ? "Musik ON" : "Musik OFF";
+    $("music-icon").textContent = on ? (playing ? "♪" : "▶") : "✕";
+    $("music-text").textContent = on ? (blocked ? "Putar Musik" : "Musik ON") : "Musik OFF";
     $("btn-hud-music").classList.toggle("off", !on);
 
-    $("cover-music-icon").textContent = on ? "♪" : "✕";
-    $("cover-music-label").textContent = on ? "Musik ON" : "Musik OFF";
+    $("cover-music-icon").textContent = on ? (playing ? "♪" : "▶") : "✕";
+    $("cover-music-label").textContent = on ? (blocked ? "Putar Musik" : "Musik ON") : "Musik OFF";
     $("btn-cover-music").classList.toggle("off", !on);
 
     $("btn-cover-sfx").textContent = sfxOn ? "✨ SFX ON" : "✨ SFX OFF";
@@ -576,6 +578,7 @@
 
     if (isCorrect) {
       btn.classList.add("opt-correct");
+      container.querySelectorAll(".quiz-opt-btn").forEach(b => { b.disabled = true; });
       if (state.quizFirstAttempt[q.num] === undefined) {
         state.quizFirstAttempt[q.num] = true;
       }
@@ -833,9 +836,16 @@
 
     // Kontrol Musik Nusantara ON/OFF, Volume Slider & SFX ON/OFF
     const toggleMusic = () => {
+      const wasPlaying = window.GameAudio.isMusicPlaying();
       const on = window.GameAudio.toggleMusic();
       updateHUD();
-      showToast(on ? "♪ Musik Nusantara ON" : "♪ Musik Nusantara OFF", 1600);
+      if (!on) {
+        showToast("♪ Musik Nusantara OFF", 1600);
+      } else if (!wasPlaying) {
+        showToast("♪ Musik Nusantara diputar", 1600);
+      } else {
+        showToast("♪ Musik Nusantara ON", 1600);
+      }
     };
     const toggleSfx = () => {
       const on = window.GameAudio.toggleSfx();
@@ -857,7 +867,8 @@
     $("pop-vol-slider").addEventListener("input", onVolumeInput);
 
     // Popover Pengaturan Audio
-    $("btn-hud-audio").addEventListener("click", () => {
+    $("btn-hud-audio").addEventListener("click", (e) => {
+      e.stopPropagation();
       window.GameAudio.click();
       $("audio-popover").classList.toggle("hidden");
     });
@@ -865,13 +876,48 @@
       window.GameAudio.click();
       $("audio-popover").classList.add("hidden");
     });
+    // Tutup popover audio saat klik/tap di luar popover atau menekan Escape
+    document.addEventListener("click", (e) => {
+      const pop = $("audio-popover");
+      const trigger = $("btn-hud-audio");
+      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !trigger.contains(e.target)) {
+        pop.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("audio-popover").classList.add("hidden");
+        $("modal-detail").classList.add("hidden");
+        $("modal-reset-confirm").classList.add("hidden");
+      }
+    });
 
-    // Mulai musik pada interaksi pertama bila aktif (aman dari blokir autoplay)
-    const firstGesture = () => {
-      window.GameAudio.unlockAndStart();
-      document.removeEventListener("pointerdown", firstGesture);
+    // Mulai musik pada gesture terpercaya (click/touchend/keydown) hingga musik benar-benar berputar
+    const removeUnlockListeners = () => {
+      document.removeEventListener("click", unlockGesture, true);
+      document.removeEventListener("touchend", unlockGesture, true);
+      document.removeEventListener("keydown", unlockGesture, true);
     };
-    document.addEventListener("pointerdown", firstGesture, { once: true });
+    const unlockGesture = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest("#btn-cover-music, #btn-hud-music, #pop-toggle-music")) {
+        return;
+      }
+      if (!window.GameAudio.isMusicOn()) {
+        removeUnlockListeners();
+        return;
+      }
+      if (!window.GameAudio.isMusicPlaying()) {
+        window.GameAudio.unlockAndStart();
+      }
+    };
+    document.addEventListener("click", unlockGesture, true);
+    document.addEventListener("touchend", unlockGesture, true);
+    document.addEventListener("keydown", unlockGesture, true);
+
+    window.GameAudio.onMusicState((playing) => {
+      if (playing) removeUnlockListeners();
+      updateHUD();
+    });
 
     // Cegah akses halaman terkunci via URL hash manual
     window.addEventListener("hashchange", () => {
@@ -1006,5 +1052,7 @@
     updateHUD();
     // Selalu buka di Cover agar siswa menyapa layar utama lebih dulu
     goTo("cover");
+    // Coba putar musik otomatis saat halaman dibuka (bila diblokir browser mobile, langsung menyala pada sentuhan pertama)
+    window.GameAudio.tryAutoplay();
   });
 })();
