@@ -1,7 +1,7 @@
 /* Service Worker untuk PWA Petualangan Warisan Budaya Indonesia
    v2: Audio (.mp3/.m4a/.wav) dan request Range TIDAK di-intercept oleh cache
        agar streaming audio di Chrome Android & iOS Safari selalu lancar. */
-const CACHE_NAME = "pwbi-cache-v2";
+const CACHE_NAME = "pwbi-cache-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

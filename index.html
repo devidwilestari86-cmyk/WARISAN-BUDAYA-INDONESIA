@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>Petualangan Warisan Budaya Indonesia</title>
   <meta name="description" content="Media pembelajaran digital interaktif berbasis game petualangan untuk siswa SD — mengenal warisan budaya Indonesia." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -382,6 +382,12 @@
 
       <!-- ============ 4. PETA PETUALANGAN MATERI ============ -->
       <section id="screen-map-materi" class="screen screen-map">
+        <div class="map-top-strip">
+          <div class="map-title-badge">
+            <span class="map-title-main">PETA PETUALANGAN</span>
+            <small id="materi-map-hint">Klik pos yang menyala untuk memulai perjalanan! ⛵</small>
+          </div>
+        </div>
         <div class="map-viewport" id="map-materi-viewport">
           <div class="map-world" id="map-materi-world">
             <img class="map-bg-img" src="assets/images/bg/map-materi.jpg" alt="Peta Petualangan Warisan Budaya Indonesia" />
@@ -419,10 +425,6 @@
               <span class="m-leaf m-leaf-2">🌴</span>
             </div>
 
-            <div class="map-title-badge">
-              <span>PETA PETUALANGAN</span>
-              <small id="materi-map-hint">Klik pos yang menyala untuk memulai perjalanan! ⛵</small>
-            </div>
             <svg class="map-path-svg" id="map-materi-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="map-trail-layer" id="map-materi-trails"></div>
             <div class="map-nodes-layer" id="map-materi-nodes"></div>
@@ -556,6 +558,12 @@
 
       <!-- ============ 10. PETA KUIS ============ -->
       <section id="screen-map-kuis" class="screen screen-map">
+        <div class="map-top-strip">
+          <div class="map-title-badge map-title-kuis">
+            <span class="map-title-main">PETA KUIS</span>
+            <small id="kuis-map-hint">Klik Soal 1 untuk mulai tantangan! 🌟</small>
+          </div>
+        </div>
         <div class="map-viewport" id="map-kuis-viewport">
           <div class="map-world" id="map-kuis-world">
             <img class="map-bg-img" src="assets/images/bg/map-kuis.jpg" alt="Peta Kuis Warisan Budaya Indonesia" />
@@ -585,10 +593,6 @@
               <span class="m-leaf m-leaf-2">🌴</span>
             </div>
 
-            <div class="map-title-badge map-title-kuis">
-              <span>PETA KUIS</span>
-              <small id="kuis-map-hint">Klik Soal 1 untuk mulai tantangan! 🌟</small>
-            </div>
             <svg class="map-path-svg" id="map-kuis-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="map-trail-layer" id="map-kuis-trails"></div>
             <div class="map-nodes-layer" id="map-kuis-nodes"></div>
@@ -826,6 +830,15 @@
 
     <!-- KONFETI PERAYAAN GLOBAL -->
     <div class="confetti-layer" id="confetti-layer"></div>
+
+    <!-- OVERLAY PUTAR HP KE POSISI LANDSCAPE (Hanya muncul di HP posisi tegak) -->
+    <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-phone-icon" aria-hidden="true">📱</div>
+        <h2>Putar HP ke posisi landscape</h2>
+        <p>Agar tampilan permainan, gambar, dan peta terlihat penuh, utuh, dan seru! 🔄</p>
+      </div>
+    </div>
 
     <!-- TOAST NOTIFIKASI RINGAN -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
